@@ -105,6 +105,8 @@
   $("content-search").addEventListener("input",renderContent);
   document.querySelectorAll(".type-filter").forEach(el=>el.addEventListener("change",renderContent));
   ["hide-completed","hide-spoilers"].forEach(id=>$(id).addEventListener("change",renderContent));
+  $("select-all-categories").addEventListener("click",()=>{document.querySelectorAll(".type-filter").forEach(el=>el.checked=true);renderContent()});
+  $("select-no-categories").addEventListener("click",()=>{document.querySelectorAll(".type-filter").forEach(el=>el.checked=false);renderContent()});
   $("clear-filters").addEventListener("click",()=>{$("content-search").value="";document.querySelectorAll(".type-filter").forEach(el=>el.checked=true);$("hide-completed").checked=false;$("hide-spoilers").checked=true;renderContent()});
   $("refresh-content").addEventListener("click",loadContent);
   init();
