@@ -104,3 +104,16 @@ body.map-fullscreen-open{overflow:hidden}
  .map-viewer:fullscreen .map-fullscreen span,.map-viewer.fullscreen-fallback .map-fullscreen span{display:none}
  .map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{min-height:0}
 }
+
+
+/* Base cartográfica Leaflet — Open GTA 6 Map */
+.map-canvas{position:relative;height:490px;overflow:hidden;background:#10262b;touch-action:pan-x pan-y}
+.leaflet-map{position:absolute;inset:0;width:100%;height:100%;background:#10262b}
+.leaflet-container{font-family:"DM Sans",system-ui,sans-serif;background:#10262b;outline:none}
+.leaflet-control-attribution{background:#101b15dd!important;color:#c7d5c0!important;font-size:10px!important}
+.leaflet-control-attribution a{color:#b8ef65!important}
+.leaflet-control-zoom{display:none!important}
+.leaflet-tile{user-select:none}
+.map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{height:auto;min-height:0;flex:1 1 auto}
+.map-viewer:fullscreen .leaflet-map,.map-viewer.fullscreen-fallback .leaflet-map{height:100%}
+@media(max-width:680px){.map-canvas{height:360px}.map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{height:auto;min-height:0}}
