@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -57,24 +59,15 @@
           <label class="toggle-option"><input id="hide-completed" type="checkbox"><span><b>Ocultar concluídos</b><small>Mostra apenas o que falta</small></span></label>
           <label class="toggle-option"><input id="hide-spoilers" type="checkbox" checked><span><b>Ocultar spoilers</b><small>Evita revelar surpresas</small></span></label>
           <button id="refresh-content" class="refresh-button" type="button"><span>↻</span> Atualizar catálogo</button>
-          <p class="sidebar-note">Os marcadores dependem de dados cadastrados e coordenadas verificadas. O fundo cartográfico ainda será integrado.</p>
+          <p class="sidebar-note">A base cartográfica está integrada. Os marcadores serão ativados após a conversão e validação das coordenadas do catálogo.</p>
         </aside>
 
         <div class="map-column">
           <div class="map-viewer" id="map-viewer"><div class="map-toolbar"><div><span class="map-status-dot"></span><span id="map-status">Aguardando conteúdos do catálogo</span></div><div class="map-toolbar-actions"><span id="map-total" class="map-total">0 pontos</span><button id="zoom-out" class="map-control" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button id="zoom-in" class="map-control" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button id="map-reset" class="map-control map-reset" type="button" title="Centralizar mapa">Centralizar</button><button id="map-fullscreen" class="map-control map-fullscreen" type="button" aria-label="Abrir mapa em tela cheia" title="Abrir mapa em tela cheia">⛶ <span>Tela cheia</span></button></div></div>
-          <div class="map-canvas" id="map-canvas" role="region" aria-label="Mapa esquemático interativo. Arraste para mover e use os controles para aproximar ou afastar." tabindex="0">
-            <div class="map-world" id="map-world">
-              <div class="map-grid-lines"></div>
-              <div class="map-water water-one"></div><div class="map-water water-two"></div>
-              <div class="map-land land-one"></div><div class="map-land land-two"></div><div class="map-land land-three"></div>
-              <div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-road road-three"></div>
-              <div class="map-label label-north">NORTE</div><div class="map-label label-south">SUL</div>
-              <div id="map-markers" class="map-markers"></div>
-              <div class="map-legend"><span><i class="legend-dot dot-location"></i>Locais</span><span><i class="legend-dot dot-mission"></i>Missões</span><span><i class="legend-dot dot-collectible"></i>Itens</span></div>
-            </div>
-            <div class="map-empty" id="map-empty"><span class="empty-compass">✳</span><strong>Mapa em preparação</strong><span>A camada cartográfica será integrada quando tivermos uma fonte autorizada. Os marcadores cadastrados aparecerão nesta área.</span></div>
+          <div class="map-canvas" id="map-canvas" role="region" aria-label="Mapa comunitário de Leonida. Arraste para mover, use a roda do mouse ou os controles para aproximar e afaste com os dedos no celular." tabindex="0">
+            <div id="leaflet-map" class="leaflet-map"></div>
           </div>
-          <div class="map-footnote">Arraste para mover • Use + e − para zoom • O fundo é esquemático e não representa o mapa oficial.</div>
+          <div class="map-footnote">Arraste para navegar • Use +/− ou pinça para zoom • Cartografia comunitária: Open GTA 6 Map (créditos no mapa).</div>
           <section id="selected-detail" class="selected-detail" hidden aria-live="polite">
             <div class="selected-detail-top"><div><p class="eyebrow">PONTO SELECIONADO</p><h3 id="detail-title"></h3></div><button id="close-detail" class="detail-close" type="button" aria-label="Fechar detalhes">×</button></div>
             <p id="detail-description" class="muted"></p><div id="detail-meta" class="item-meta"></div>
@@ -102,7 +95,7 @@
       <div id="signed-in-area" hidden><p id="signed-in-label" class="muted"></p><div class="progress-summary"><strong id="progress-count">0</strong><span>itens concluídos</span></div><div id="progress-list" class="content-list"></div><button id="logout-button" class="secondary">Sair da conta</button></div>
     </section>
 
-    <section id="sobre" class="panel about"><p class="eyebrow">SOBRE O PROJETO</p><h2>Feito para a comunidade</h2><p class="muted">Leonida Brasil é um projeto independente, sem vínculo oficial com Rockstar Games ou Microsoft. O catálogo prioriza informações verificáveis, fontes identificadas e conteúdo em português. Elementos visuais e mapas de terceiros só serão usados com autorização ou licença compatível.</p></section>
+    <section id="sobre" class="panel about"><p class="eyebrow">SOBRE O PROJETO</p><h2>Feito para a comunidade</h2><p class="muted">Leonida Brasil é um projeto independente, sem vínculo oficial com Rockstar Games ou Microsoft. O catálogo prioriza informações verificáveis, fontes identificadas e conteúdo em português. A base cartográfica comunitária é atribuída ao Open GTA 6 Map, sob CC BY 4.0. Marcas e elementos de Grand Theft Auto pertencem aos seus respectivos titulares.</p></section>
   </main>
   <footer><strong>LEONIDA BRASIL</strong><span>Projeto independente • Não afiliado à Rockstar Games.</span><a href="#sobre">Sobre o projeto ↑</a></footer>
 </body>
