@@ -43,3 +43,38 @@
  .category-check{width:17px;height:17px}
  .category-actions button{font-size:.7rem}
 }
+
+/* Controles e navegação do mapa */
+.map-toolbar-actions{display:flex;align-items:center;gap:7px}
+.map-control{min-width:34px;height:32px;padding:0 9px;border:1px solid #496044;border-radius:7px;background:#1c2a1e;color:#e6f0df;font:700 1rem "DM Sans",sans-serif;cursor:pointer}
+.map-control:hover:not(:disabled){border-color:var(--lime);color:var(--lime);background:#263a27}
+.map-control:disabled{opacity:.35;cursor:not-allowed}
+.map-control.map-reset{font-size:.7rem;padding:0 11px}
+.map-canvas{cursor:grab;touch-action:none;user-select:none}
+.map-canvas.is-dragging{cursor:grabbing}
+.map-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.map-empty{z-index:8;pointer-events:none}
+.map-markers{z-index:5}
+.map-marker{touch-action:manipulation;user-select:none}
+.map-marker:hover{filter:brightness(1.15);transform:translate(-50%,-50%) scale(1.12)}
+.map-marker.selected{outline:4px solid #e8ffd866;z-index:7;transform:translate(-50%,-50%) scale(1.16)}
+.selected-detail{margin-top:13px;padding:18px 19px;border:1px solid #4b6542;border-radius:11px;background:linear-gradient(120deg,#1b2b1d,#131d16)}
+.selected-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.selected-detail .eyebrow{margin:0 0 4px;font-size:.62rem}
+.selected-detail h3{font:700 1.12rem "Space Grotesk";margin:0}
+.selected-detail>p{font-size:.85rem;margin:10px 0}
+.detail-close{width:30px;height:30px;border:1px solid #43563e;border-radius:7px;background:#172319;color:#dce8d5;font-size:1.3rem;cursor:pointer}
+.selected-detail-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.selected-detail-actions button{font-size:.75rem;padding:8px 12px}
+.content-item.is-selected{border-color:#88b75b;background:#18251a}
+.content-item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item-action{border:1px solid #43583e;border-radius:7px;background:#1b281d;color:#c9d9c1;padding:7px 10px;font:600 .73rem "DM Sans",sans-serif;cursor:pointer}
+.item-action:hover{border-color:#90bd5b;color:var(--lime)}
+.item-action-primary{background:#273b27;color:#d6efbd;border-color:#597a45}
+@media(max-width:680px){
+ .map-toolbar{align-items:flex-start;gap:8px;flex-wrap:wrap}
+ .map-toolbar-actions{width:100%;justify-content:flex-end}
+ .map-control{height:36px}
+ .map-canvas{touch-action:none}
+ .selected-detail{padding:14px}
+}
