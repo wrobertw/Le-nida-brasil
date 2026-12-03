@@ -40,7 +40,7 @@
     const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
     return {x:maxLon===minLon?50:10+((Number(item.longitude)-minLon)/(maxLon-minLon))*80,y:maxLat===minLat?50:90-((Number(item.latitude)-minLat)/(maxLat-minLat))*80};
   }
-  function hasCoordinates(item){return item&&item.latitude!==null&&item.longitude!==null&&Number.isFinite(Number(item.latitude))&&Number.isFinite(Number(item.longitude))}
+  function hasCoordinates(item){return item&&item.latitude!==null&&item.longitude!==null&&String(item.latitude).trim()!==""&&String(item.longitude).trim()!==""&&Number.isFinite(Number(item.latitude))&&Number.isFinite(Number(item.longitude))}
   function focusOnItem(item){
     if(!hasCoordinates(item))return;
     const pos=coordinatesFor(item),canvas=$("map-canvas"),w=canvas.clientWidth,h=canvas.clientHeight;
@@ -56,7 +56,7 @@
     if(!item){panel.hidden=true;return}
     panel.hidden=false;$("detail-title").textContent=item.title||"Conteúdo";
     const spoiler=!!item.is_secret||(item.spoiler_level&&item.spoiler_level!=="none");
-    $("detail-description").textContent=spoiler?"Descrição protegida por spoiler. Ative a opção de spoilers para consultar o conteúdo.":(item.description||"Descrição ainda não cadastrada.");
+    $("detail-description").textContent=spoiler&&$("hide-spoilers").checked?"Descrição protegida por spoiler. Desative o filtro de spoilers para consultar o conteúdo.":(item.description||"Descrição ainda não cadastrada.");
     const status=item.verification_status==="verified"?"Verificado":item.verification_status==="disputed"?"Em discussão":"Pendente de verificação";
     $("detail-meta").innerHTML="<span>"+escapeHtml(typeNames[item.content_type]||"Conteúdo")+"</span><span>"+status+"</span>"+(item.region?"<span>"+escapeHtml(item.region)+"</span>":"")+(hasCoordinates(item)?"<span>Coordenadas cadastradas</span>":"<span>Sem coordenadas</span>");
     $("focus-selected").hidden=!hasCoordinates(item);
@@ -82,7 +82,7 @@
     applyMapTransform();
   }
   function renderContent(){
-    const items=filteredItems();$("results-count").textContent=items.length+" resultados";renderMap(items);renderSelectedDetail();
+    const items=filteredItems();if(selectedId&&!items.some(item=>item.id===selectedId))selectedId=null;$("results-count").textContent=items.length+" resultados";renderMap(items);renderSelectedDetail();
     if(!items.length){contentList.innerHTML='<div class="empty-item muted">Nenhum conteúdo corresponde aos filtros. Tente mudar a pesquisa ou as categorias.</div>';return}
     contentList.innerHTML=items.map(item=>{
       const spoiler=!!item.is_secret||(item.spoiler_level&&item.spoiler_level!=="none");
