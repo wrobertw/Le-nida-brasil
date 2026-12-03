@@ -119,3 +119,14 @@ body.map-fullscreen-open{overflow:hidden}
 @media(max-width:680px){.map-canvas{height:360px}.map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{height:auto;min-height:0}}
 
 .leaflet-map,.leaflet-map .leaflet-container{touch-action:none}
+
+
+/* Marcadores do mapa interativo */
+.leonida-marker-wrap{background:transparent;border:0}
+.leonida-marker{display:block;width:13px;height:13px;border:2px solid #f4f8ed;border-radius:50%;background:#b8ef65;box-shadow:0 0 0 3px #172319aa,0 2px 8px #0009}
+.leonida-marker.mission{background:#65c8ed}
+.leonida-marker.collectible{background:#e5b76b}
+.leonida-marker.achievement{background:#c39aff}
+.leonida-marker.activity{background:#ff8c78}
+.leaflet-tooltip{background:#111711;color:#f1f5ec;border:1px solid #52634a;border-radius:7px;box-shadow:0 3px 12px #0008;font:600 12px/1.3 system-ui,sans-serif;padding:6px 9px}
+.leaflet-tooltip-top:before{border-top-color:#52634a}
