@@ -117,3 +117,5 @@ body.map-fullscreen-open{overflow:hidden}
 .map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{height:auto;min-height:0;flex:1 1 auto}
 .map-viewer:fullscreen .leaflet-map,.map-viewer.fullscreen-fallback .leaflet-map{height:100%}
 @media(max-width:680px){.map-canvas{height:360px}.map-viewer:fullscreen .map-canvas,.map-viewer.fullscreen-fallback .map-canvas{height:auto;min-height:0}}
+
+.leaflet-map,.leaflet-map .leaflet-container{touch-action:none}
