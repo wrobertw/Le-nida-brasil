@@ -148,6 +148,33 @@
   $("zoom-in").addEventListener("click",()=>zoomMap(1.25));
   $("zoom-out").addEventListener("click",()=>zoomMap(0.8));
   $("map-reset").addEventListener("click",resetMapView);
+  const mapViewer=$("map-viewer"),fullscreenButton=$("map-fullscreen");
+  function updateFullscreenButton(){
+    const active=document.fullscreenElement===mapViewer||mapViewer.classList.contains("fullscreen-fallback");
+    fullscreenButton.innerHTML=active?'⛶ <span>Sair da tela cheia</span>':'⛶ <span>Tela cheia</span>';
+    fullscreenButton.setAttribute("aria-label",active?"Sair da tela cheia":"Abrir mapa em tela cheia");
+    fullscreenButton.title=active?"Sair da tela cheia":"Abrir mapa em tela cheia";
+  }
+  async function toggleMapFullscreen(){
+    try{
+      if(document.fullscreenElement===mapViewer){await document.exitFullscreen()}
+      else if(document.fullscreenElement){await document.exitFullscreen();await mapViewer.requestFullscreen()}
+      else if(mapViewer.requestFullscreen){await mapViewer.requestFullscreen()}
+      else{mapViewer.classList.toggle("fullscreen-fallback");document.body.classList.toggle("map-fullscreen-open",mapViewer.classList.contains("fullscreen-fallback"))}
+    }catch(error){
+      mapViewer.classList.toggle("fullscreen-fallback");
+      document.body.classList.toggle("map-fullscreen-open",mapViewer.classList.contains("fullscreen-fallback"));
+    }
+    updateFullscreenButton();setTimeout(applyMapTransform,80);
+  }
+  fullscreenButton.addEventListener("click",toggleMapFullscreen);
+  document.addEventListener("fullscreenchange",()=>{updateFullscreenButton();setTimeout(applyMapTransform,80)});
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&mapViewer.classList.contains("fullscreen-fallback")){
+      mapViewer.classList.remove("fullscreen-fallback");document.body.classList.remove("map-fullscreen-open");updateFullscreenButton();
+    }
+  });
+
   $("close-detail").addEventListener("click",()=>{selectedId=null;renderContent()});
   $("focus-selected").addEventListener("click",()=>{const item=allContent.find(entry=>entry.id===selectedId);if(item)focusOnItem(item)});
   const mapCanvas=$("map-canvas");

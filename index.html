@@ -61,7 +61,7 @@
         </aside>
 
         <div class="map-column">
-          <div class="map-toolbar"><div><span class="map-status-dot"></span><span id="map-status">Aguardando conteúdos do catálogo</span></div><div class="map-toolbar-actions"><span id="map-total" class="map-total">0 pontos</span><button id="zoom-out" class="map-control" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button id="zoom-in" class="map-control" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button id="map-reset" class="map-control map-reset" type="button" title="Centralizar mapa">Centralizar</button></div></div>
+          <div class="map-viewer" id="map-viewer"><div class="map-toolbar"><div><span class="map-status-dot"></span><span id="map-status">Aguardando conteúdos do catálogo</span></div><div class="map-toolbar-actions"><span id="map-total" class="map-total">0 pontos</span><button id="zoom-out" class="map-control" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button><button id="zoom-in" class="map-control" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button><button id="map-reset" class="map-control map-reset" type="button" title="Centralizar mapa">Centralizar</button><button id="map-fullscreen" class="map-control map-fullscreen" type="button" aria-label="Abrir mapa em tela cheia" title="Abrir mapa em tela cheia">⛶ <span>Tela cheia</span></button></div></div>
           <div class="map-canvas" id="map-canvas" role="region" aria-label="Mapa esquemático interativo. Arraste para mover e use os controles para aproximar ou afastar." tabindex="0">
             <div class="map-world" id="map-world">
               <div class="map-grid-lines"></div>
@@ -80,6 +80,7 @@
             <p id="detail-description" class="muted"></p><div id="detail-meta" class="item-meta"></div>
             <div class="selected-detail-actions"><button id="focus-selected" class="secondary" type="button">Centralizar neste ponto</button></div>
           </section>
+          </div>
           <div class="catalog-heading"><div><p class="eyebrow">CATÁLOGO</p><h3>Conteúdos encontrados</h3></div><span id="results-count">0 resultados</span></div>
           <div id="content-list" class="content-list"><p class="muted">Carregando catálogo…</p></div>
         </div>
