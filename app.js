@@ -138,7 +138,7 @@
     const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)return message(error.message,true);
     message(data.session?"Conta criada e conectada.":"Conta criada! Confira seu e-mail para confirmar o cadastro antes de entrar.")});
   $("logout-button").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)message(error.message,true);else message("Você saiu da conta.")});
-  $("zoom-in").addEventListener("click",()=>zoomMap(1));
+  $("zoom-in").addEventListener("click",()=>zoomMap(2));
   $("zoom-out").addEventListener("click",()=>zoomMap(0.5));
   $("map-reset").addEventListener("click",resetMapView);
   const mapViewer=$("map-viewer"),fullscreenButton=$("map-fullscreen");
