@@ -89,7 +89,10 @@
     const x=Number(item.longitude),y=Number(item.latitude);
     // Aceita tanto coordenadas já projetadas no CRS.Simple quanto coordenadas X/Y do mundo do jogo.
     if(Math.abs(x)<=512&&Math.abs(y)<=512)return [y,x];
-    if(Math.abs(x)<=16384&&Math.abs(y)<=16384)return [(y-16384)/32,(x+16384)/32];
+    if(Math.abs(x)<=16384&&y>=0&&y<=32768){
+      const projected=[(y-16384)/32,(x+16384)/32];
+      return projected.every(value=>value>=-512&&value<=512)?projected:null;
+    }
     return null;
   }
   function focusOnItem(item){
