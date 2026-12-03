@@ -21,7 +21,7 @@
   function updateCounts(){
     Object.keys(typeNames).forEach(type=>{const el=$("count-"+type);if(el)el.textContent=allContent.filter(item=>item.content_type===type).length});
   }
-  let leafletMap=null,baseTileLayer=null;
+  let leafletMap=null,baseTileLayer=null,markerLayer=null;
   // CRS.Simple: o mundo completo tem 1024 × 1024 unidades (32.768 m ÷ 32 m por unidade).
   // Coordenadas do jogo são convertidas para este espaço: lng=(x+16384)/32 e lat=(y-16384)/32.
   const MAP_BOUNDS=[[-512,-512],[512,512]];
@@ -65,6 +65,7 @@
         return img;
       }
     });
+    markerLayer=L.layerGroup().addTo(leafletMap);
     baseTileLayer=new GtadbDayLayer({
       tileSize:256,minZoom:0,maxNativeZoom:6,maxZoom:6,noWrap:true,
       bounds:L.latLngBounds(MAP_BOUNDS),keepBuffer:3,updateWhenZooming:false,
@@ -83,9 +84,19 @@
     return {x:maxLon===minLon?50:10+((Number(item.longitude)-minLon)/(maxLon-minLon))*80,y:maxLat===minLat?50:90-((Number(item.latitude)-minLat)/(maxLat-minLat))*80};
   }
   function hasCoordinates(item){return item&&item.latitude!==null&&item.longitude!==null&&String(item.latitude).trim()!==""&&String(item.longitude).trim()!==""&&Number.isFinite(Number(item.latitude))&&Number.isFinite(Number(item.longitude))}
+  function mapPositionFor(item){
+    if(!hasCoordinates(item))return null;
+    const x=Number(item.longitude),y=Number(item.latitude);
+    // Aceita tanto coordenadas já projetadas no CRS.Simple quanto coordenadas X/Y do mundo do jogo.
+    if(Math.abs(x)<=512&&Math.abs(y)<=512)return [y,x];
+    if(Math.abs(x)<=16384&&Math.abs(y)<=16384)return [(y-16384)/32,(x+16384)/32];
+    return null;
+  }
   function focusOnItem(item){
-    if(!hasCoordinates(item))return;
-    // As coordenadas atuais do catálogo ainda não foram convertidas para o sistema de unidades do mapa.
+    const position=mapPositionFor(item);
+    if(!leafletMap||!position)return;
+    leafletMap.setView(position,Math.max(4,leafletMap.getZoom()),{animate:true});
+    $("focus-selected").hidden=false;
   }
   function openItem(id,focus=false){
     selectedId=id;renderContent();
@@ -100,11 +111,34 @@
     $("detail-description").textContent=spoiler&&$("hide-spoilers").checked?"Descrição protegida por spoiler. Desative o filtro de spoilers para consultar o conteúdo.":(item.description||"Descrição ainda não cadastrada.");
     const status=item.verification_status==="verified"?"Verificado":item.verification_status==="disputed"?"Em discussão":"Pendente de verificação";
     $("detail-meta").innerHTML="<span>"+escapeHtml(typeNames[item.content_type]||"Conteúdo")+"</span><span>"+status+"</span>"+(item.region?"<span>"+escapeHtml(item.region)+"</span>":"")+(hasCoordinates(item)?"<span>Coordenadas cadastradas</span>":"<span>Sem coordenadas</span>");
-    $("focus-selected").hidden=true;
+    $("focus-selected").hidden=!mapPositionFor(item);
   }
   function renderMap(items){
-    $("map-total").textContent="0 pontos";
-    $("map-status").textContent=leafletMap?"Base cartográfica carregada":"Carregando base cartográfica…";
+    if(!leafletMap||!markerLayer)return;
+    markerLayer.clearLayers();
+    let visible=0,withoutPosition=0;
+    items.forEach(item=>{
+      const position=mapPositionFor(item);
+      if(!position){if(hasCoordinates(item))withoutPosition++;return}
+      const marker=L.marker(position,{
+        title:item.title||"Localização",
+        alt:item.title||"Localização",
+        icon:L.divIcon({
+          className:"leonida-marker-wrap",
+          html:'<span class="leonida-marker '+escapeHtml(item.content_type||"location")+'"></span>',
+          iconSize:[18,18],iconAnchor:[9,9]
+        })
+      });
+      marker.bindTooltip(escapeHtml(item.title||"Localização"),{direction:"top",offset:[0,-8]});
+      marker.on("click",()=>openItem(item.id,false));
+      marker.addTo(markerLayer);visible++;
+    });
+    $("map-total").textContent=visible+" pontos";
+    $("map-status").textContent=visible
+      ? "Mapa carregado · "+visible+" pontos visíveis"
+      : withoutPosition
+        ? "Há coordenadas cadastradas fora do intervalo reconhecido"
+        : "Base cartográfica carregada · aguardando pontos com coordenadas";
     applyMapTransform();
   }
   function renderContent(){
