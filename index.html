@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10140f">
-  <title>Leonida Brasil</title>
+  <meta name="description" content="Guia comunitário em português para explorar Leonida e acompanhar seu progresso em GTA VI.">
+  <title>Leonida Brasil — Mapa e Guia de GTA VI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
@@ -12,69 +16,81 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#">LEONIDA <span>BRASIL</span></a>
-    <nav><a href="#mapa">Mapa</a><a href="#progresso">Meu progresso</a><a href="#sobre">Projeto</a></nav>
+    <a class="brand" href="#" aria-label="Leonida Brasil início"><span class="brand-mark">LB</span><span>LEONIDA <b>BRASIL</b></span></a>
+    <nav aria-label="Navegação principal"><a class="active" href="#mapa">Mapa</a><a href="#progresso">Meu progresso</a><a href="#sobre">Projeto</a></nav>
     <span id="connection-status" class="status">Conectando…</span>
   </header>
 
   <main>
     <section class="hero">
-      <p class="eyebrow">GUIA DA LEONIDA • PORTUGUÊS BRASILEIRO</p>
-      <h1>Explore. Descubra.<br><span>Complete 100%.</span></h1>
-      <p class="intro">Um guia comunitário para organizar locais, missões, atividades e conquistas de GTA VI. Informações não verificadas serão identificadas como pendentes.</p>
-      <a class="primary-link" href="#mapa">Explorar projeto</a>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> GUIA COMUNITÁRIO • PORTUGUÊS BRASILEIRO</p>
+        <h1>Sua jornada por<br><span>Leonida começa aqui.</span></h1>
+        <p class="intro">Explore locais, missões, atividades e conquistas. Organize sua jornada e acompanhe o progresso rumo aos 100%.</p>
+        <a class="primary-link" href="#mapa">Abrir mapa <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-side" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-stamp">LEONIDA<br><strong>FLORIDA</strong><small>COMMUNITY GUIDE</small></div></div>
     </section>
 
-    <section id="mapa" class="panel">
+    <section id="mapa" class="map-section">
       <div class="section-heading">
-        <div><p class="eyebrow">EXPLORAÇÃO</p><h2>Mapa e conteúdos</h2></div>
-        <span class="tag">Estrutura inicial</span>
+        <div><p class="eyebrow">CENTRAL DE EXPLORAÇÃO</p><h2>Mapa interativo</h2><p class="muted">Encontre conteúdos e organize o que já descobriu.</p></div>
+        <span class="tag">Versão inicial</span>
       </div>
-      <p class="muted">A conexão com o banco está preparada. O mapa geográfico e os pontos confirmados serão adicionados em uma próxima atualização; não exibimos posições inventadas.</p>
-      <div class="map-placeholder">
-        <div class="map-grid"></div>
-        <div class="map-message"><strong>Mapa de Leonida em preparação</strong><span>Os marcadores aparecerão aqui quando houver dados confiáveis cadastrados.</span></div>
+
+      <div class="map-layout">
+        <aside class="filter-panel">
+          <label class="search-label" for="content-search">Pesquisar no guia</label>
+          <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="content-search" type="search" placeholder="Buscar local, missão..." autocomplete="off"></div>
+          <div class="filter-heading"><span>CATEGORIAS</span><button id="clear-filters" class="text-button" type="button">Limpar</button></div>
+          <label class="filter-option"><input type="checkbox" class="type-filter" value="location" checked><span class="category-dot dot-location"></span>Locais <small id="count-location">0</small></label>
+          <label class="filter-option"><input type="checkbox" class="type-filter" value="mission" checked><span class="category-dot dot-mission"></span>Missões <small id="count-mission">0</small></label>
+          <label class="filter-option"><input type="checkbox" class="type-filter" value="collectible" checked><span class="category-dot dot-collectible"></span>Colecionáveis <small id="count-collectible">0</small></label>
+          <label class="filter-option"><input type="checkbox" class="type-filter" value="achievement" checked><span class="category-dot dot-achievement"></span>Conquistas <small id="count-achievement">0</small></label>
+          <label class="filter-option"><input type="checkbox" class="type-filter" value="activity" checked><span class="category-dot dot-activity"></span>Atividades <small id="count-activity">0</small></label>
+          <div class="filter-divider"></div>
+          <label class="toggle-option"><input id="hide-completed" type="checkbox">Ocultar concluídos</label>
+          <label class="toggle-option"><input id="hide-spoilers" type="checkbox" checked>Ocultar spoilers</label>
+          <button id="refresh-content" class="refresh-button" type="button">↻ Atualizar conteúdos</button>
+          <p class="sidebar-note">Os pontos só aparecem quando existem coordenadas cadastradas e verificadas. Nenhuma localização é inventada.</p>
+        </aside>
+
+        <div class="map-column">
+          <div class="map-toolbar"><div><span class="map-status-dot"></span><span id="map-status">Aguardando conteúdos do catálogo</span></div><span id="map-total" class="map-total">0 pontos</span></div>
+          <div class="map-canvas" id="map-canvas" role="region" aria-label="Área de visualização esquemática dos pontos cadastrados">
+            <div class="map-grid-lines"></div>
+            <div class="map-water water-one"></div><div class="map-water water-two"></div>
+            <div class="map-land land-one"></div><div class="map-land land-two"></div><div class="map-land land-three"></div>
+            <div class="map-road road-one"></div><div class="map-road road-two"></div><div class="map-road road-three"></div>
+            <div class="map-label label-north">NORTE</div><div class="map-label label-south">SUL</div>
+            <div class="map-empty" id="map-empty"><span class="empty-compass">✳</span><strong>Mapa em preparação</strong><span>A camada cartográfica será integrada quando tivermos uma fonte autorizada. Os marcadores cadastrados aparecerão nesta área.</span></div>
+            <div id="map-markers" class="map-markers"></div>
+            <div class="map-legend"><span><i class="legend-dot dot-location"></i>Locais</span><span><i class="legend-dot dot-mission"></i>Missões</span><span><i class="legend-dot dot-collectible"></i>Itens</span></div>
+          </div>
+          <div class="map-footnote">Prévia esquemática da interface — não representa o mapa oficial do jogo.</div>
+          <div class="catalog-heading"><div><p class="eyebrow">CATÁLOGO</p><h3>Conteúdos encontrados</h3></div><span id="results-count">0 resultados</span></div>
+          <div id="content-list" class="content-list"><p class="muted">Carregando catálogo…</p></div>
+        </div>
       </div>
-      <div class="filters">
-        <label for="content-filter">Tipo de conteúdo</label>
-        <select id="content-filter">
-          <option value="all">Todos</option>
-          <option value="location">Locais</option>
-          <option value="mission">Missões</option>
-          <option value="collectible">Colecionáveis</option>
-          <option value="achievement">Conquistas</option>
-          <option value="activity">Atividades</option>
-        </select>
-        <button id="refresh-content" class="secondary">Atualizar lista</button>
-      </div>
-      <div id="content-list" class="content-list"><p class="muted">Carregando conteúdos…</p></div>
     </section>
 
-    <section id="progresso" class="panel">
-      <div class="section-heading"><div><p class="eyebrow">CONTA</p><h2>Meu progresso</h2></div></div>
+    <section id="progresso" class="panel progress-panel">
+      <div class="section-heading"><div><p class="eyebrow">SUA CONTA</p><h2>Meu progresso</h2><p class="muted">Seu progresso fica sincronizado na sua conta.</p></div></div>
       <div id="account-area">
-        <p class="muted">Entre ou crie uma conta para sincronizar seu progresso entre dispositivos.</p>
-        <form id="auth-form" class="auth-form">
-          <label>E-mail<input id="email" type="email" autocomplete="email" required placeholder="voce@email.com"></label>
-          <label>Senha<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></label>
-          <div class="button-row"><button type="submit" class="primary" id="login-button">Entrar</button><button type="button" class="secondary" id="signup-button">Criar conta</button></div>
-        </form>
-        <p id="auth-message" class="message" aria-live="polite"></p>
+        <div class="auth-card"><div><strong>Continue de onde parou</strong><p class="muted">Entre ou crie uma conta para salvar os itens concluídos.</p></div>
+          <form id="auth-form" class="auth-form">
+            <label>E-mail<input id="email" type="email" autocomplete="email" required placeholder="voce@email.com"></label>
+            <label>Senha<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></label>
+            <div class="button-row"><button type="submit" class="primary" id="login-button">Entrar</button><button type="button" class="secondary" id="signup-button">Criar conta</button></div>
+          </form>
+          <p id="auth-message" class="message" aria-live="polite"></p>
+        </div>
       </div>
-      <div id="signed-in-area" hidden>
-        <p id="signed-in-label" class="muted"></p>
-        <div class="progress-summary"><strong id="progress-count">0</strong><span>itens concluídos</span></div>
-        <div id="progress-list" class="content-list"></div>
-        <button id="logout-button" class="secondary">Sair da conta</button>
-      </div>
+      <div id="signed-in-area" hidden><p id="signed-in-label" class="muted"></p><div class="progress-summary"><strong id="progress-count">0</strong><span>itens concluídos</span></div><div id="progress-list" class="content-list"></div><button id="logout-button" class="secondary">Sair da conta</button></div>
     </section>
 
-    <section id="sobre" class="panel about">
-      <p class="eyebrow">SOBRE O PROJETO</p>
-      <h2>Feito para a comunidade</h2>
-      <p class="muted">Leonida Brasil é um projeto independente, sem vínculo oficial com Rockstar Games ou Microsoft. O catálogo será preenchido gradualmente, priorizando fontes confiáveis e separando fatos confirmados de rumores.</p>
-    </section>
+    <section id="sobre" class="panel about"><p class="eyebrow">SOBRE O PROJETO</p><h2>Feito para a comunidade</h2><p class="muted">Leonida Brasil é um projeto independente, sem vínculo oficial com Rockstar Games ou Microsoft. O catálogo prioriza informações verificáveis, fontes identificadas e conteúdo em português. Elementos visuais e mapas de terceiros só serão usados com autorização ou licença compatível.</p></section>
   </main>
-  <footer>Leonida Brasil • Projeto independente • Progresso salvo na sua conta quando você estiver conectado.</footer>
+  <footer><strong>LEONIDA BRASIL</strong><span>Projeto independente • Não afiliado à Rockstar Games.</span><a href="#sobre">Sobre o projeto ↑</a></footer>
 </body>
 </html>
