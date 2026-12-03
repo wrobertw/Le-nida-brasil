@@ -22,7 +22,9 @@
     Object.keys(typeNames).forEach(type=>{const el=$("count-"+type);if(el)el.textContent=allContent.filter(item=>item.content_type===type).length});
   }
   let leafletMap=null,baseTileLayer=null;
-  const MAP_BOUNDS=[[-1024,0],[0,1024]];
+  // CRS.Simple: o mundo completo tem 1024 × 1024 unidades (32.768 m ÷ 32 m por unidade).
+  // Coordenadas do jogo são convertidas para este espaço: lng=(x+16384)/32 e lat=(y-16384)/32.
+  const MAP_BOUNDS=[[-512,-512],[512,512]];
   const GTADB_DAY_TILE_RANGES={
     0:{minX:0,maxX:2,minY:0,maxY:3},
     1:{minX:1,maxX:5,minY:1,maxY:6},
