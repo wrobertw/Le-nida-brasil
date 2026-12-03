@@ -21,40 +21,84 @@
   function updateCounts(){
     Object.keys(typeNames).forEach(type=>{const el=$("count-"+type);if(el)el.textContent=allContent.filter(item=>item.content_type===type).length});
   }
-  function renderMap(items){
-    const markerLayer=$("map-markers"), mapEmpty=$("map-empty");
-    const points=items.filter(item=>Number.isFinite(Number(item.latitude))&&Number.isFinite(Number(item.longitude))&&item.latitude!==null&&item.longitude!==null);
-    markerLayer.innerHTML="";
-    $("map-total").textContent=points.length+" pontos";
-    $("map-status").textContent=points.length?"Pontos cadastrados no catálogo":"Aguardando coordenadas verificadas";
-    mapEmpty.hidden=points.length>0;
-    if(!points.length)return;
+  let mapScale=1,mapX=0,mapY=0,isMapDragging=false,dragStart=null;
+  function applyMapTransform(){
+    const world=$("map-world");if(!world)return;
+    world.style.transform="translate("+mapX+"px,"+mapY+"px) scale("+mapScale+")";
+    $("zoom-in").disabled=mapScale>=3.5;$("zoom-out").disabled=mapScale<=1;
+  }
+  function resetMapView(){mapScale=1;mapX=0;mapY=0;applyMapTransform()}
+  function zoomMap(factor,clientX,clientY){
+    const canvas=$("map-canvas"),rect=canvas.getBoundingClientRect(),cx=clientX??rect.left+rect.width/2,cy=clientY??rect.top+rect.height/2;
+    const px=cx-rect.left,py=cy-rect.top,next=Math.max(1,Math.min(3.5,mapScale*factor)),ratio=next/mapScale;
+    mapX=px-(px-mapX)*ratio;mapY=py-(py-mapY)*ratio;mapScale=next;applyMapTransform();
+  }
+  function coordinatesFor(item){
+    const points=allContent.filter(p=>p.latitude!==null&&p.longitude!==null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+    if(!points.length)return null;
     const lats=points.map(p=>Number(p.latitude)),lons=points.map(p=>Number(p.longitude));
     const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+    return {x:maxLon===minLon?50:10+((Number(item.longitude)-minLon)/(maxLon-minLon))*80,y:maxLat===minLat?50:90-((Number(item.latitude)-minLat)/(maxLat-minLat))*80};
+  }
+  function hasCoordinates(item){return item&&item.latitude!==null&&item.longitude!==null&&String(item.latitude).trim()!==""&&String(item.longitude).trim()!==""&&Number.isFinite(Number(item.latitude))&&Number.isFinite(Number(item.longitude))}
+  function focusOnItem(item){
+    if(!hasCoordinates(item))return;
+    const pos=coordinatesFor(item),canvas=$("map-canvas"),w=canvas.clientWidth,h=canvas.clientHeight;
+    mapScale=Math.max(mapScale,1.65);mapX=w/2-(pos.x/100*w)*mapScale;mapY=h/2-(pos.y/100*h)*mapScale;applyMapTransform();
+  }
+  function openItem(id,focus=false){
+    selectedId=id;renderContent();
+    const item=allContent.find(entry=>entry.id===id);
+    if(focus&&item&&hasCoordinates(item))focusOnItem(item);
+  }
+  function renderSelectedDetail(){
+    const panel=$("selected-detail"),item=allContent.find(entry=>entry.id===selectedId);
+    if(!item){panel.hidden=true;return}
+    panel.hidden=false;$("detail-title").textContent=item.title||"Conteúdo";
+    const spoiler=!!item.is_secret||(item.spoiler_level&&item.spoiler_level!=="none");
+    $("detail-description").textContent=spoiler&&$("hide-spoilers").checked?"Descrição protegida por spoiler. Desative o filtro de spoilers para consultar o conteúdo.":(item.description||"Descrição ainda não cadastrada.");
+    const status=item.verification_status==="verified"?"Verificado":item.verification_status==="disputed"?"Em discussão":"Pendente de verificação";
+    $("detail-meta").innerHTML="<span>"+escapeHtml(typeNames[item.content_type]||"Conteúdo")+"</span><span>"+status+"</span>"+(item.region?"<span>"+escapeHtml(item.region)+"</span>":"")+(hasCoordinates(item)?"<span>Coordenadas cadastradas</span>":"<span>Sem coordenadas</span>");
+    $("focus-selected").hidden=!hasCoordinates(item);
+  }
+  function renderMap(items){
+    const markerLayer=$("map-markers"),mapEmpty=$("map-empty"),points=items.filter(hasCoordinates);
+    markerLayer.innerHTML="";$("map-total").textContent=points.length+" pontos";
+    $("map-status").textContent=points.length?"Pontos cadastrados no catálogo":"Nenhum ponto visível";
+    mapEmpty.hidden=points.length>0;
+    if(!points.length){
+      const hasAny=allContent.some(hasCoordinates);
+      mapEmpty.querySelector("strong").textContent=hasAny?"Nenhum ponto neste filtro":"Mapa em preparação";
+      mapEmpty.querySelector("span:last-child").textContent=hasAny?"Altere a pesquisa ou selecione outras categorias para visualizar os pontos.":"A camada cartográfica será integrada quando tivermos uma fonte autorizada. Marcadores aparecerão quando houver coordenadas verificadas.";
+    }
     points.forEach(item=>{
-      const x=maxLon===minLon?50:10+((Number(item.longitude)-minLon)/(maxLon-minLon))*80;
-      const y=maxLat===minLat?50:90-((Number(item.latitude)-minLat)/(maxLat-minLat))*80;
+      const pos=coordinatesFor(item);if(!pos)return;
       const marker=document.createElement("button");marker.type="button";marker.className="map-marker"+(selectedId===item.id?" selected":"");
-      marker.style.left=x+"%";marker.style.top=y+"%";marker.style.background=typeColors[item.content_type]||"#b8ef65";
-      marker.title=item.title;marker.setAttribute("aria-label","Ver "+item.title);marker.textContent=(item.title||"?").trim().charAt(0).toUpperCase();
-      marker.addEventListener("click",()=>{selectedId=item.id;renderContent();});
+      marker.style.left=pos.x+"%";marker.style.top=pos.y+"%";marker.style.background=typeColors[item.content_type]||"#b8ef65";
+      marker.title=item.title;marker.setAttribute("aria-label","Ver detalhes de "+item.title);marker.setAttribute("aria-pressed",selectedId===item.id?"true":"false");
+      marker.textContent=(item.title||"?").trim().charAt(0).toUpperCase();marker.addEventListener("click",event=>{event.stopPropagation();openItem(item.id,false)});
       markerLayer.appendChild(marker);
     });
+    applyMapTransform();
   }
   function renderContent(){
-    const items=filteredItems();$("results-count").textContent=items.length+" resultados";renderMap(items);
+    const items=filteredItems();if(selectedId&&!items.some(item=>item.id===selectedId))selectedId=null;$("results-count").textContent=items.length+" resultados";renderMap(items);renderSelectedDetail();
     if(!items.length){contentList.innerHTML='<div class="empty-item muted">Nenhum conteúdo corresponde aos filtros. Tente mudar a pesquisa ou as categorias.</div>';return}
     contentList.innerHTML=items.map(item=>{
       const spoiler=!!item.is_secret||(item.spoiler_level&&item.spoiler_level!=="none");
       const description=escapeHtml(item.description||"Descrição ainda não cadastrada.");
       const desc=spoiler?'<details><summary>Spoiler oculto — toque para revelar</summary><p>'+description+'</p></details>':'<p>'+description+'</p>';
       const status=item.verification_status==="verified"?"Verificado":item.verification_status==="disputed"?"Em discussão":"Pendente de verificação";
-      return '<article class="content-item" id="item-'+escapeHtml(item.id)+'"><h3>'+escapeHtml(item.title)+'</h3>'+desc+
+      const selected=selectedId===item.id;
+      return '<article class="content-item'+(selected?" is-selected":"")+'" id="item-'+escapeHtml(item.id)+'"><h3>'+escapeHtml(item.title)+'</h3>'+desc+
       '<div class="item-meta"><span>'+typeNames[item.content_type]+'</span><span>'+status+'</span>'+
       (item.region?'<span>'+escapeHtml(item.region)+'</span>':'')+
       (Number.isInteger(item.gamerscore)?'<span>'+item.gamerscore+'G</span>':'')+'</div>'+
-      (currentUser?'<label class="completion-toggle"><input type="checkbox" data-content-id="'+escapeHtml(item.id)+'" '+(completedIds.has(item.id)?"checked":"")+'> Marcar como concluído</label>':'')+'</article>';
+      '<div class="content-item-actions"><button class="item-action" type="button" data-open-item="'+escapeHtml(item.id)+'">Ver detalhes</button>'+(hasCoordinates(item)?'<button class="item-action item-action-primary" type="button" data-focus-item="'+escapeHtml(item.id)+'">Ver no mapa ↗</button>':'')+'</div>'+
+      (currentUser?'<label class="completion-toggle"><input type="checkbox" data-content-id="'+escapeHtml(item.id)+'" '+(completedIds.has(item.id)?"checked":"")+' > Marcar como concluído</label>':'')+'</article>';
     }).join("");
+    contentList.querySelectorAll("[data-open-item]").forEach(control=>control.addEventListener("click",()=>openItem(control.dataset.openItem,false)));
+    contentList.querySelectorAll("[data-focus-item]").forEach(control=>control.addEventListener("click",()=>openItem(control.dataset.focusItem,true)));
     contentList.querySelectorAll("[data-content-id]").forEach(control=>control.addEventListener("change",async()=>{
       const contentId=control.dataset.contentId,wasChecked=!control.checked;control.disabled=true;
       const result=control.checked?await supabaseClient.from("player_progress").upsert({user_id:currentUser.id,content_id:contentId,is_completed:true,completed_at:new Date().toISOString()},{onConflict:"user_id,content_id"}):await supabaseClient.from("player_progress").delete().eq("user_id",currentUser.id).eq("content_id",contentId);
@@ -63,7 +107,6 @@
       if(control.checked)completedIds.add(contentId);else completedIds.delete(contentId);
       await loadProgress();renderContent();
     }));
-    if(selectedId){const selected=$("item-"+CSS.escape(selectedId));if(selected)selected.scrollIntoView({behavior:"smooth",block:"nearest"})}
   }
   async function loadCompletedIds(){
     completedIds=new Set();if(!currentUser)return;
@@ -102,6 +145,29 @@
     const {data,error}=await supabaseClient.auth.signUp({email,password});if(error)return message(error.message,true);
     message(data.session?"Conta criada e conectada.":"Conta criada! Confira seu e-mail para confirmar o cadastro antes de entrar.")});
   $("logout-button").addEventListener("click",async()=>{const {error}=await supabaseClient.auth.signOut();if(error)message(error.message,true);else message("Você saiu da conta.")});
+  $("zoom-in").addEventListener("click",()=>zoomMap(1.25));
+  $("zoom-out").addEventListener("click",()=>zoomMap(0.8));
+  $("map-reset").addEventListener("click",resetMapView);
+  $("close-detail").addEventListener("click",()=>{selectedId=null;renderContent()});
+  $("focus-selected").addEventListener("click",()=>{const item=allContent.find(entry=>entry.id===selectedId);if(item)focusOnItem(item)});
+  const mapCanvas=$("map-canvas");
+  mapCanvas.addEventListener("pointerdown",event=>{
+    if(event.button!==0||event.target.closest(".map-marker"))return;
+    isMapDragging=true;dragStart={x:event.clientX,y:event.clientY,mapX,mapY};mapCanvas.classList.add("is-dragging");mapCanvas.setPointerCapture(event.pointerId);
+  });
+  mapCanvas.addEventListener("pointermove",event=>{
+    if(!isMapDragging||!dragStart)return;
+    mapX=dragStart.mapX+(event.clientX-dragStart.x);mapY=dragStart.mapY+(event.clientY-dragStart.y);applyMapTransform();
+  });
+  const stopMapDrag=()=>{isMapDragging=false;dragStart=null;mapCanvas.classList.remove("is-dragging")};
+  mapCanvas.addEventListener("pointerup",stopMapDrag);mapCanvas.addEventListener("pointercancel",stopMapDrag);mapCanvas.addEventListener("lostpointercapture",stopMapDrag);
+  mapCanvas.addEventListener("wheel",event=>{event.preventDefault();zoomMap(event.deltaY<0?1.12:0.89,event.clientX,event.clientY)},{passive:false});
+  mapCanvas.addEventListener("keydown",event=>{
+    if(event.target!==mapCanvas)return;
+    if(event.key==="+"||event.key==="="){event.preventDefault();zoomMap(1.2)}
+    if(event.key==="-"){event.preventDefault();zoomMap(0.85)}
+    if(event.key==="Escape"&&selectedId){selectedId=null;renderContent()}
+  });
   $("content-search").addEventListener("input",renderContent);
   document.querySelectorAll(".type-filter").forEach(el=>el.addEventListener("change",renderContent));
   ["hide-completed","hide-spoilers"].forEach(id=>$(id).addEventListener("change",renderContent));
