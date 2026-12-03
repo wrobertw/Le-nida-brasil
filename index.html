@@ -40,19 +40,24 @@
 
       <div class="map-layout">
         <aside class="filter-panel">
-          <label class="search-label" for="content-search">Pesquisar no guia</label>
-          <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="content-search" type="search" placeholder="Buscar local, missão..." autocomplete="off"></div>
-          <div class="filter-heading"><span>CATEGORIAS</span><button id="clear-filters" class="text-button" type="button">Limpar</button></div>
-          <label class="filter-option"><input type="checkbox" class="type-filter" value="location" checked><span class="category-dot dot-location"></span>Locais <small id="count-location">0</small></label>
-          <label class="filter-option"><input type="checkbox" class="type-filter" value="mission" checked><span class="category-dot dot-mission"></span>Missões <small id="count-mission">0</small></label>
-          <label class="filter-option"><input type="checkbox" class="type-filter" value="collectible" checked><span class="category-dot dot-collectible"></span>Colecionáveis <small id="count-collectible">0</small></label>
-          <label class="filter-option"><input type="checkbox" class="type-filter" value="achievement" checked><span class="category-dot dot-achievement"></span>Conquistas <small id="count-achievement">0</small></label>
-          <label class="filter-option"><input type="checkbox" class="type-filter" value="activity" checked><span class="category-dot dot-activity"></span>Atividades <small id="count-activity">0</small></label>
+          <div class="filter-panel-head"><div class="filter-panel-icon">⌖</div><div><p class="eyebrow">FERRAMENTAS DO MAPA</p><h3>Explorar Leonida</h3><span>Personalize o que aparece</span></div></div>
+          <label class="search-label" for="content-search">PESQUISA</label>
+          <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="content-search" type="search" placeholder="Nome, região ou atividade..." autocomplete="off"></div>
+          <div class="filter-heading"><span>CATEGORIAS</span><span class="category-total" id="category-total">5 tipos</span></div>
+          <div class="category-actions"><button id="select-all-categories" type="button">Todas</button><button id="select-no-categories" type="button">Nenhuma</button><button id="clear-filters" type="button">Limpar filtros</button></div>
+          <div class="category-grid">
+            <label class="filter-option category-card"><input type="checkbox" class="type-filter" value="location" checked><span class="category-symbol symbol-location">⌖</span><span class="category-copy"><b>Locais</b><small id="count-location">0 itens</small></span><span class="category-check">✓</span></label>
+            <label class="filter-option category-card"><input type="checkbox" class="type-filter" value="mission" checked><span class="category-symbol symbol-mission">✦</span><span class="category-copy"><b>Missões</b><small id="count-mission">0 itens</small></span><span class="category-check">✓</span></label>
+            <label class="filter-option category-card"><input type="checkbox" class="type-filter" value="collectible" checked><span class="category-symbol symbol-collectible">◇</span><span class="category-copy"><b>Colecionáveis</b><small id="count-collectible">0 itens</small></span><span class="category-check">✓</span></label>
+            <label class="filter-option category-card"><input type="checkbox" class="type-filter" value="achievement" checked><span class="category-symbol symbol-achievement">★</span><span class="category-copy"><b>Conquistas</b><small id="count-achievement">0 itens</small></span><span class="category-check">✓</span></label>
+            <label class="filter-option category-card"><input type="checkbox" class="type-filter" value="activity" checked><span class="category-symbol symbol-activity">◎</span><span class="category-copy"><b>Atividades</b><small id="count-activity">0 itens</small></span><span class="category-check">✓</span></label>
+          </div>
           <div class="filter-divider"></div>
-          <label class="toggle-option"><input id="hide-completed" type="checkbox">Ocultar concluídos</label>
-          <label class="toggle-option"><input id="hide-spoilers" type="checkbox" checked>Ocultar spoilers</label>
-          <button id="refresh-content" class="refresh-button" type="button">↻ Atualizar conteúdos</button>
-          <p class="sidebar-note">Os pontos só aparecem quando existem coordenadas cadastradas e verificadas. Nenhuma localização é inventada.</p>
+          <p class="filter-subtitle">PREFERÊNCIAS DE EXIBIÇÃO</p>
+          <label class="toggle-option"><input id="hide-completed" type="checkbox"><span><b>Ocultar concluídos</b><small>Mostra apenas o que falta</small></span></label>
+          <label class="toggle-option"><input id="hide-spoilers" type="checkbox" checked><span><b>Ocultar spoilers</b><small>Evita revelar surpresas</small></span></label>
+          <button id="refresh-content" class="refresh-button" type="button"><span>↻</span> Atualizar catálogo</button>
+          <p class="sidebar-note">Os marcadores dependem de dados cadastrados e coordenadas verificadas. O fundo cartográfico ainda será integrado.</p>
         </aside>
 
         <div class="map-column">
