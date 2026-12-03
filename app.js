@@ -139,9 +139,11 @@
     $("map-total").textContent=visible+" pontos";
     $("map-status").textContent=visible
       ? "Mapa carregado · "+visible+" pontos visíveis"
-      : withoutPosition
-        ? "Há coordenadas cadastradas fora do intervalo reconhecido"
-        : "Base cartográfica carregada · aguardando pontos com coordenadas";
+      : allContent.length===0
+        ? "Catálogo vazio · nenhum registro em game_content"
+        : withoutPosition
+          ? "Catálogo: "+allContent.length+" registros · "+withoutPosition+" com coordenadas fora do padrão"
+          : "Catálogo: "+allContent.length+" registros · nenhum possui coordenadas";
     applyMapTransform();
   }
   function renderContent(){
@@ -179,8 +181,20 @@
   async function loadContent(){
     if(!supabaseClient)return;contentList.innerHTML='<p class="muted">Consultando o catálogo…</p>';
     const {data,error}=await supabaseClient.from("game_content").select("id,content_type,title,description,category,region,latitude,longitude,is_secret,spoiler_level,verification_status,gamerscore").order("title",{ascending:true}).limit(500);
-    if(error){contentList.innerHTML='<p class="muted">Não foi possível carregar o catálogo. Confira as permissões da tabela no Supabase.</p>';console.error(error);return}
-    allContent=data||[];await loadCompletedIds();updateCounts();renderContent();
+    if(error){
+      contentList.innerHTML='<p class="muted">Não foi possível carregar o catálogo. Confira as permissões da tabela no Supabase.</p>';
+      $("map-status").textContent="Erro ao consultar game_content: "+(error.message||"verifique as permissões");
+      $("map-total").textContent="Catálogo indisponível";
+      console.error("Falha ao consultar game_content:",error);return
+    }
+    allContent=data||[];
+    console.info("Leonida Brasil — diagnóstico do catálogo:",{
+      registrosCarregados:allContent.length,
+      comCoordenadas:allContent.filter(hasCoordinates).length,
+      coordenadasAceitasNoMapa:allContent.filter(item=>!!mapPositionFor(item)).length,
+      limiteConsulta:500
+    });
+    await loadCompletedIds();updateCounts();renderContent();
   }
   async function loadProgress(){
     if(!currentUser)return;
