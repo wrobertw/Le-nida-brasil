@@ -59,7 +59,7 @@
           <label class="toggle-option"><input id="hide-completed" type="checkbox"><span><b>Ocultar concluídos</b><small>Mostra apenas o que falta</small></span></label>
           <label class="toggle-option"><input id="hide-spoilers" type="checkbox" checked><span><b>Ocultar spoilers</b><small>Evita revelar surpresas</small></span></label>
           <button id="refresh-content" class="refresh-button" type="button"><span>↻</span> Atualizar catálogo</button>
-          <p class="sidebar-note">A base cartográfica está integrada. Os marcadores serão ativados após a conversão e validação das coordenadas do catálogo.</p>
+          <p class="sidebar-note">Mapa base: GTADB/YANIS v18 (CC BY 4.0), não é o mapa do GTABase. Os marcadores só serão exibidos após validar e converter as coordenadas do catálogo.</p>
         </aside>
 
         <div class="map-column">
@@ -67,7 +67,7 @@
           <div class="map-canvas" id="map-canvas" role="region" aria-label="Mapa comunitário de Leonida. Arraste para mover, use a roda do mouse ou os controles para aproximar e afaste com os dedos no celular." tabindex="0">
             <div id="leaflet-map" class="leaflet-map"></div>
           </div>
-          <div class="map-footnote">Arraste para navegar • Use +/− ou pinça para zoom • Tiles GTADB.org (CC BY 4.0), espelhados pelo projeto NoManPlay e adaptados pelo Leonida Brasil.</div>
+          <div class="map-footnote">Arraste para navegar • Use +/− ou pinça para zoom • Base cartográfica comunitária GTADB/YANIS v18 (CC BY 4.0), distribuída pelo espelho NoManPlay. O catálogo de locais será adaptado separadamente, com fonte e nível de confirmação identificados.</div>
           <section id="selected-detail" class="selected-detail" hidden aria-live="polite">
             <div class="selected-detail-top"><div><p class="eyebrow">PONTO SELECIONADO</p><h3 id="detail-title"></h3></div><button id="close-detail" class="detail-close" type="button" aria-label="Fechar detalhes">×</button></div>
             <p id="detail-description" class="muted"></p><div id="detail-meta" class="item-meta"></div>
