@@ -21,27 +21,55 @@
   function updateCounts(){
     Object.keys(typeNames).forEach(type=>{const el=$("count-"+type);if(el)el.textContent=allContent.filter(item=>item.content_type===type).length});
   }
-  let leafletMap=null,baseTileLayer=null,lowTileLayer=null;
-  const MAP_BOUNDS=[[-800,160],[-160,832]];
+  let leafletMap=null,baseTileLayer=null;
+  const MAP_BOUNDS=[[-1024,0],[0,1024]];
+  const GTADB_DAY_TILE_RANGES={
+    0:{minX:0,maxX:2,minY:0,maxY:3},
+    1:{minX:1,maxX:5,minY:1,maxY:6},
+    2:{minX:2,maxX:10,minY:2,maxY:12},
+    3:{minX:4,maxX:20,minY:4,maxY:25},
+    4:{minX:8,maxX:41,minY:8,maxY:51},
+    5:{minX:17,maxX:83,minY:17,maxY:103},
+    6:{minX:34,maxX:167,minY:34,maxY:206}
+  };
+  const GTADB_TILE_BASE="https://nomanplay.github.io/gta6-map/tiles/day";
   function applyMapTransform(){if(leafletMap)leafletMap.invalidateSize({pan:false})}
   function resetMapView(){if(leafletMap)leafletMap.fitBounds(MAP_BOUNDS)}
-  function zoomMap(factor){if(leafletMap)leafletMap.setZoom(Math.max(-2,Math.min(7,leafletMap.getZoom()+Math.log2(factor))))}
+  function zoomMap(factor){if(leafletMap)leafletMap.setZoom(Math.max(0,Math.min(6,leafletMap.getZoom()+Math.log2(factor))))}
   function initBaseMap(){
     if(!window.L){$("map-status").textContent="Não foi possível carregar o visualizador do mapa";return}
     leafletMap=L.map("leaflet-map",{
-      crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:1,zoomDelta:1,
-      zoomControl:false,attributionControl:true,scrollWheelZoom:true,
+      crs:L.CRS.Simple,minZoom:0,maxZoom:6,zoomSnap:1,zoomDelta:1,
+      zoomControl:false,attributionControl:true,scrollWheelZoom:true,touchZoom:true,
       maxBounds:L.latLngBounds(MAP_BOUNDS).pad(0.08),maxBoundsViscosity:0.8
     });
-    const attribution='<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener noreferrer">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
-    lowTileLayer=L.tileLayer("https://fbritoferreira.github.io/gta6/tiles-low/night/{z}/{z},{y},{x}.webp",{
-      tileSize:256,minZoom:-2,maxZoom:-1,noWrap:true,attribution
+    const attribution='<a href="https://map.gtadb.org/" target="_blank" rel="noopener noreferrer">GTADB.org e colaboradores</a> · <a href="https://github.com/NoManPlay/gta6-map" target="_blank" rel="noopener noreferrer">espelho de tiles NoManPlay</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
+    const GtadbDayLayer=L.GridLayer.extend({
+      createTile:function(coords,done){
+        const range=GTADB_DAY_TILE_RANGES[coords.z];
+        if(!range||coords.x<range.minX||coords.x>range.maxX||coords.y<range.minY||coords.y>range.maxY){
+          const empty=document.createElement("div");
+          empty.className="gtadb-empty-tile";
+          queueMicrotask(()=>done(null,empty));
+          return empty;
+        }
+        const img=document.createElement("img");
+        img.alt="";
+        img.decoding="async";
+        img.draggable=false;
+        img.onload=()=>{img.onload=null;img.onerror=null;done(null,img)};
+        img.onerror=()=>{img.onload=null;img.onerror=null;img.style.visibility="hidden";done(new Error("Falha ao carregar tile cartográfico"),img)};
+        img.src=GTADB_TILE_BASE+"/"+coords.z+"/"+coords.z+","+coords.y+","+coords.x+".jpg";
+        return img;
+      }
+    });
+    baseTileLayer=new GtadbDayLayer({
+      tileSize:256,minZoom:0,maxNativeZoom:6,maxZoom:6,noWrap:true,
+      bounds:L.latLngBounds(MAP_BOUNDS),keepBuffer:3,updateWhenZooming:false,
+      attribution
     }).addTo(leafletMap);
-    baseTileLayer=L.tileLayer("https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp",{
-      tileSize:256,minZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,attribution
-    }).addTo(leafletMap);
-    baseTileLayer.on("load",()=>{$("map-status").textContent="Base cartográfica carregada";});
-    baseTileLayer.on("tileerror",()=>{$("map-status").textContent="Carregando mapa comunitário…";});
+    baseTileLayer.on("load",()=>{$("map-status").textContent="Mapa GTADB carregado · zoom nativo 6";});
+    baseTileLayer.on("tileerror",()=>{$("map-status").textContent="Falha ao carregar parte dos tiles; tente atualizar o mapa.";});
     leafletMap.fitBounds(MAP_BOUNDS);
     setTimeout(()=>leafletMap&&leafletMap.invalidateSize(),120);
   }
