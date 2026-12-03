@@ -21,21 +21,24 @@
   function updateCounts(){
     Object.keys(typeNames).forEach(type=>{const el=$("count-"+type);if(el)el.textContent=allContent.filter(item=>item.content_type===type).length});
   }
-  let leafletMap=null,baseTileLayer=null;
+  let leafletMap=null,baseTileLayer=null,lowTileLayer=null;
   const MAP_BOUNDS=[[-800,160],[-160,832]];
   function applyMapTransform(){if(leafletMap)leafletMap.invalidateSize({pan:false})}
   function resetMapView(){if(leafletMap)leafletMap.fitBounds(MAP_BOUNDS)}
-  function zoomMap(factor){if(leafletMap)leafletMap.setZoom(Math.max(-1,Math.min(7,leafletMap.getZoom()+Math.log2(factor))))}
+  function zoomMap(factor){if(leafletMap)leafletMap.setZoom(Math.max(-2,Math.min(7,leafletMap.getZoom()+Math.log2(factor))))}
   function initBaseMap(){
     if(!window.L){$("map-status").textContent="Não foi possível carregar o visualizador do mapa";return}
     leafletMap=L.map("leaflet-map",{
-      crs:L.CRS.Simple,minZoom:-1,maxZoom:7,zoomSnap:0.25,zoomDelta:0.5,
+      crs:L.CRS.Simple,minZoom:-2,maxZoom:7,zoomSnap:1,zoomDelta:1,
       zoomControl:false,attributionControl:true,scrollWheelZoom:true,
       maxBounds:L.latLngBounds(MAP_BOUNDS).pad(0.08),maxBoundsViscosity:0.8
     });
+    const attribution='<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener noreferrer">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
+    lowTileLayer=L.tileLayer("https://fbritoferreira.github.io/gta6/tiles-low/night/{z}/{z},{y},{x}.webp",{
+      tileSize:256,minZoom:-2,maxZoom:-1,noWrap:true,attribution
+    }).addTo(leafletMap);
     baseTileLayer=L.tileLayer("https://fbritoferreira.github.io/gta6/tiles/night/{z}/{z},{y},{x}.webp",{
-      tileSize:256,maxNativeZoom:5,maxZoom:7,noWrap:true,
-      attribution:'<a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener noreferrer">Open GTA 6 Map</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>'
+      tileSize:256,minZoom:0,maxNativeZoom:5,maxZoom:7,noWrap:true,attribution
     }).addTo(leafletMap);
     baseTileLayer.on("load",()=>{$("map-status").textContent="Base cartográfica carregada";});
     baseTileLayer.on("tileerror",()=>{$("map-status").textContent="Carregando mapa comunitário…";});
