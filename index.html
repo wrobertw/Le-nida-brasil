@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <title>Leonida Brasil — Guia interativo de GTA VI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Leonida Brasil início">
+      <span class="brand-mark">LB</span>
+      <span><strong>LEONIDA</strong><small>BRASIL · GUIA DE GTA VI</small></span>
+    </a>
+    <nav>
+      <a href="#mapa">Mapa</a><a href="#progresso">Meu progresso</a><a href="#conquistas">Conquistas</a>
+    </nav>
+    <button id="spoilerToggle" class="button button-outline" aria-pressed="false">Spoilers: ocultos</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">GUIA DA COMUNIDADE · PORTUGUÊS BR</div>
+      <h1>Explore Leonida.<br><em>Complete tudo.</em></h1>
+      <p>Seu guia de exploração, missões, colecionáveis e conquistas de GTA VI.</p>
+      <div class="hero-actions"><a class="button" href="#mapa">Abrir mapa</a><a class="text-link" href="#progresso">Ver meu progresso ↓</a></div>
+      <div class="notice"><strong>Projeto em construção:</strong> o mapa ainda não contém localizações verificadas. Os marcadores só serão publicados após confirmação por fontes confiáveis.</div>
+    </section>
+
+    <section id="mapa" class="section">
+      <div class="section-heading"><div><div class="eyebrow">NAVEGAÇÃO</div><h2>Mapa interativo</h2></div><span class="status">BASE INICIAL</span></div>
+      <div class="map-layout">
+        <aside class="sidebar">
+          <label for="search">Buscar no mapa</label>
+          <input id="search" type="search" placeholder="Ex.: missão, loja, colecionável…" disabled>
+          <p class="muted small">A busca será ativada quando a base de locais verificados for adicionada.</p>
+          <h3>Categorias</h3>
+          <div class="category-list">
+            <label><input type="checkbox" checked disabled> Missões principais</label>
+            <label><input type="checkbox" checked disabled> Missões secundárias</label>
+            <label><input type="checkbox" checked disabled> Colecionáveis</label>
+            <label><input type="checkbox" checked disabled> Atividades</label>
+            <label><input type="checkbox" checked disabled> Locais importantes</label>
+            <label><input type="checkbox" checked disabled> Conquistas</label>
+          </div>
+          <p class="muted small">Filtros serão habilitados junto com os dados do mapa.</p>
+        </aside>
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Mapa de Leonida"></div>
+          <div class="map-overlay"><span class="pulse"></span> Mapa aguardando base cartográfica verificada</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="progresso" class="section">
+      <div class="section-heading"><div><div class="eyebrow">SUA JORNADA</div><h2>Meu progresso</h2></div></div>
+      <div class="progress-card">
+        <div class="progress-top"><div><strong id="doneCount">0</strong><span> itens concluídos</span></div><span id="percent">0%</span></div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <p class="muted">Seu progresso ficará salvo neste navegador. A sincronização entre aparelhos será adicionada numa etapa futura.</p>
+        <div class="starter-checks">
+          <label><input type="checkbox" data-progress="mapa"> Explorar o mapa (marco de preparação)</label>
+          <label><input type="checkbox" data-progress="historia"> Concluir a história principal</label>
+          <label><input type="checkbox" data-progress="100"> Completar os requisitos de 100%</label>
+          <label><input type="checkbox" data-progress="g"> Desbloquear todas as conquistas</label>
+        </div>
+      </div>
+    </section>
+
+    <section id="conquistas" class="section">
+      <div class="section-heading"><div><div class="eyebrow">XBOX SERIES X|S</div><h2>Conquistas</h2></div><span class="status">A VALIDAR</span></div>
+      <div class="achievement-placeholder">
+        <div class="achievement-icon">G</div>
+        <div><h3>Lista de conquistas em preparação</h3><p>Referências públicas apontam 55 conquistas e 1.000G. A lista completa, os requisitos e as conquistas secretas serão conferidos antes de entrar no guia.</p></div>
+      </div>
+      <p class="muted small">Conquistas secretas ficarão ocultas por padrão e poderão ser reveladas individualmente.</p>
+    </section>
+
+    <section class="section split">
+      <div><div class="eyebrow">GUIAS</div><h2>Missões e atividades</h2><p>Missões opcionais, atividades especiais e tarefas que podem afetar atributos terão páginas próprias, com requisitos e fontes.</p></div>
+      <div class="guide-list"><div>01 <span>Missões secretas e opcionais</span><b>Em preparação</b></div><div>02 <span>Atividades e atributos</span><b>Em verificação</b></div><div>03 <span>Rota para 100%</span><b>Em preparação</b></div></div>
+    </section>
+  </main>
+
+  <footer><span>LEONIDA BRASIL</span><span>Projeto independente de fãs. Não afiliado à Rockstar Games ou à Take-Two.</span></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
